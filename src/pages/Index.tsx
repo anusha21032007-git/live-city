@@ -1,7 +1,7 @@
-import CitySkyline from '@/components/CitySkyline';
+import Cityscape from '@/components/Cityscape';
 
 const Index = () => {
-  return <CitySkyline />;
+  return <Cityscape />;
 };
 
 export default Index;
