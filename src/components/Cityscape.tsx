@@ -56,6 +56,11 @@ const Cityscape: React.FC = () => {
     moonLight.position.set(-50, 50, -50);
     scene.add(moonLight);
 
+    const moonGeometry = new THREE.SphereGeometry(4, 32, 32);
+    const moonMaterial = new THREE.MeshBasicMaterial({ color: 0xf5f3ce, emissive: 0xf5f3ce, emissiveIntensity: 1 });
+    const moon = new THREE.Mesh(moonGeometry, moonMaterial);
+    scene.add(moon);
+
     const groundGeometry = new THREE.PlaneGeometry(100, 100);
     const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x2c3e34 });
     const ground = new THREE.Mesh(groundGeometry, groundMaterial);
@@ -129,6 +134,7 @@ const Cityscape: React.FC = () => {
         const poleMaterial = new THREE.MeshPhongMaterial({ color: 0x444444 });
         const pole = new THREE.Mesh(poleGeometry, poleMaterial);
         pole.position.set(x, 2.5, z);
+        pole.castShadow = true;
         scene.add(pole);
         const lightGeometry = new THREE.SphereGeometry(0.3);
         const lightMaterial = new THREE.MeshBasicMaterial({ color: 0xffffaa, transparent: true, opacity: 0 });
@@ -137,24 +143,36 @@ const Cityscape: React.FC = () => {
         scene.add(lightBulb);
         const pointLight = new THREE.PointLight(0xffffaa, 0, 10);
         pointLight.position.set(x, 5, z);
+        pointLight.castShadow = true;
         scene.add(pointLight);
         streetLights.push({ bulb: lightBulb, light: pointLight });
     }
 
     for (let i = -30; i <= 30; i += 10) {
-        createStreetLight(i, 3);
-        createStreetLight(i, -3);
-        createStreetLight(3, i);
-        createStreetLight(-3, i);
+        if (i !== 0) {
+            createStreetLight(i, 3);
+            createStreetLight(i, -3);
+            createStreetLight(3, i);
+            createStreetLight(-3, i);
+        }
     }
 
     function createCar() {
         const carGroup = new THREE.Group();
-        const bodyGeometry = new THREE.BoxGeometry(2, 0.8, 1);
         const bodyMaterial = new THREE.MeshPhongMaterial({ color: new THREE.Color(Math.random(), Math.random(), Math.random()) });
+        
+        const bodyGeometry = new THREE.BoxGeometry(2, 0.8, 1);
         const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
         body.position.y = 0.4;
+        body.castShadow = true;
         carGroup.add(body);
+
+        const cabinGeometry = new THREE.BoxGeometry(1.2, 0.6, 0.9);
+        const cabin = new THREE.Mesh(cabinGeometry, bodyMaterial);
+        cabin.position.set(-0.2, 1, 0);
+        cabin.castShadow = true;
+        carGroup.add(cabin);
+
         const headlightGeometry = new THREE.SphereGeometry(0.1);
         const headlightMaterial = new THREE.MeshBasicMaterial({ color: 0xffff00, transparent: true, opacity: 0 });
         const leftHeadlight = new THREE.Mesh(headlightGeometry, headlightMaterial);
@@ -165,24 +183,78 @@ const Cityscape: React.FC = () => {
         carGroup.add(rightHeadlight);
         const car = { group: carGroup, headlights: [leftHeadlight, rightHeadlight], speed: 0.1 + Math.random() * 0.1, direction: Math.random() < 0.5 ? 1 : -1, path: Math.random() < 0.5 ? 'horizontal' : 'vertical' };
         if (car.path === 'horizontal') {
-            carGroup.position.set(-35 * car.direction, 0.2, Math.random() < 0.5 ? 1 : -1);
+            carGroup.position.set(-35 * car.direction, 0.2, Math.random() < 0.5 ? 1.5 : -1.5);
             carGroup.rotation.y = car.direction > 0 ? 0 : Math.PI;
         } else {
-            carGroup.position.set(Math.random() < 0.5 ? 1 : -1, 0.2, -35 * car.direction);
+            carGroup.position.set(Math.random() < 0.5 ? 1.5 : -1.5, 0.2, -35 * car.direction);
             carGroup.rotation.y = car.direction > 0 ? Math.PI / 2 : -Math.PI / 2;
         }
         scene.add(carGroup);
         cars.push(car);
     }
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 15; i++) {
         createCar();
+    }
+
+    function createTree(x: number, z: number) {
+        const treeGroup = new THREE.Group();
+        const trunkGeometry = new THREE.CylinderGeometry(0.2, 0.3, 2);
+        const trunkMaterial = new THREE.MeshPhongMaterial({ color: 0x8B4513 });
+        const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+        trunk.position.y = 1;
+        trunk.castShadow = true;
+        treeGroup.add(trunk);
+
+        const leavesGeometry = new THREE.IcosahedronGeometry(1.5, 0);
+        const leavesMaterial = new THREE.MeshPhongMaterial({ color: 0x228B22 });
+        const leaves = new THREE.Mesh(leavesGeometry, leavesMaterial);
+        leaves.position.y = 3;
+        leaves.castShadow = true;
+        treeGroup.add(leaves);
+
+        treeGroup.position.set(x, 0, z);
+        scene.add(treeGroup);
+    }
+
+    function createBench(x: number, z: number, rotationY = 0) {
+        const benchGroup = new THREE.Group();
+        const seatMaterial = new THREE.MeshPhongMaterial({ color: 0x808080 });
+
+        const seatGeometry = new THREE.BoxGeometry(2, 0.1, 0.5);
+        const seat = new THREE.Mesh(seatGeometry, seatMaterial);
+        seat.position.y = 0.5;
+        seat.castShadow = true;
+        benchGroup.add(seat);
+
+        const backGeometry = new THREE.BoxGeometry(2, 0.8, 0.1);
+        const back = new THREE.Mesh(backGeometry, seatMaterial);
+        back.position.set(0, 1, -0.2);
+        back.castShadow = true;
+        benchGroup.add(back);
+
+        benchGroup.position.set(x, 0, z);
+        benchGroup.rotation.y = rotationY;
+        scene.add(benchGroup);
+    }
+
+    for (let i = -25; i <= 25; i += 15) {
+        createTree(i, 4.5);
+        createBench(i + 3, 4.5, -Math.PI / 2);
+        createTree(i, -4.5);
+        createBench(i + 3, -4.5, Math.PI / 2);
+        if (i !== 0) {
+            createTree(4.5, i);
+            createBench(4.5, i + 3, Math.PI);
+            createTree(-4.5, i);
+            createBench(-4.5, i + 3, 0);
+        }
     }
 
     const starGeometry = new THREE.BufferGeometry();
     const starVertices = [];
-    for (let i = 0; i < 1000; i++) {
-        starVertices.push((Math.random() - 0.5) * 200, Math.random() * 100 + 50, (Math.random() - 0.5) * 200);
+    for (let i = 0; i < 2000; i++) {
+        starVertices.push((Math.random() - 0.5) * 400, Math.random() * 100 + 50, (Math.random() - 0.5) * 400);
     }
     starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
     const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.5, transparent: true, opacity: 0 });
@@ -212,9 +284,14 @@ const Cityscape: React.FC = () => {
         const sunAngle = (time - 6) * Math.PI / 12;
         sunLight.position.x = Math.cos(sunAngle) * 50;
         sunLight.position.y = Math.sin(sunAngle) * 50 + 20;
-        stars.material.opacity = nightIntensity;
+        
+        const moonAngle = (time - 18) * Math.PI / 12;
+        moon.position.set(Math.cos(moonAngle) * 60, Math.sin(moonAngle) * 60, -30);
+        moon.visible = isNight;
+
+        stars.material.opacity = nightIntensity * 0.8;
         windowLights.forEach(window => { const flicker = Math.sin(Date.now() * 0.001 + window.flickerOffset) * 0.1; window.mesh.material.opacity = nightIntensity * (0.8 + flicker); });
-        streetLights.forEach(light => { light.bulb.material.opacity = nightIntensity; light.light.intensity = nightIntensity * 0.5; });
+        streetLights.forEach(light => { light.bulb.material.opacity = nightIntensity; light.light.intensity = nightIntensity * 2; });
         cars.forEach(car => { car.headlights.forEach((light: any) => { light.material.opacity = nightIntensity * 0.9; }); });
     }
 
@@ -241,7 +318,7 @@ const Cityscape: React.FC = () => {
         camera.position.x = Math.cos(time) * 40;
         camera.position.z = Math.sin(time) * 40;
         camera.lookAt(0, 5, 0);
-        stars.rotation.y = time * 0.5;
+        stars.rotation.y = time * 0.1;
         renderer.render(scene, camera);
     }
 
