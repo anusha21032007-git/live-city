@@ -85,10 +85,20 @@ export default {
             height: "0",
           },
         },
+        "drive-1": {
+          "0%": { transform: "translateX(-10rem)" },
+          "100%": { transform: "translateX(100vw)" },
+        },
+        "drive-2": {
+          "0%": { transform: "translateX(-20rem)" },
+          "100%": { transform: "translateX(100vw)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "drive-1": "drive-1 10s linear infinite",
+        "drive-2": "drive-2 15s linear 5s infinite",
       },
     },
   },
